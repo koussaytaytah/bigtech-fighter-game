@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Leaderboard — Big Tech Fighter</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial; padding: 24px; }
+    main { max-width: 700px; margin: 0 auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 8px 10px; text-align: left; border: 1px solid #ddd; }
+    caption { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+    .controls { display:flex; gap:8px; margin-top: 12px; }
+    .muted { color: #666; font-size: .95rem; }
+    .center { text-align:center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🏆 Top Players</h1>
+    <p class="muted">Current top scores for Big Tech Fighter</p>
+
+    <div class="controls">
+      <button id="refreshBtn" type="button">Refresh</button>
+      <a href="index.html"> ← Back</a>
+      <div style="flex:1"></div>
+      <div id="status" aria-live="polite" class="muted center">Loading...</div>
+    </div>
+
+    <table aria-describedby="status" id="scoreTable" hidden>
+      <caption>Top 5 players</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rank</th>
+          <th scope="col">Name</th>
+          <th scope="col">Score</th>
+        </tr>
+      </thead>
+      <tbody id="scores"></tbody>
+    </table>
+
+    <div id="empty" class="muted center" style="margin-top:12px" hidden>No scores yet.</div>
+  </main>
+
+  <script>
+    (function () {
+      const API = 'backend/get_scores.php';
+      const TIMEOUT_MS = 7000;
+      const statusEl = document.getElementById('status');
+      const scoresTbody = document.getElementById('scores');
+      const table = document.getElementById('scoreTable');
+      const empty = document.getElementById('empty');
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      // simple escaping to prevent XSS in usernames
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      async function fetchScores() {
+        // reset UI
+        statusEl.textContent = 'Loading...';
+        table.hidden = true;
+        empty.hidden = true;
+        scoresTbody.innerHTML = '';
+
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+        try {
+          const res = await fetch(API, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(id);
+
+          if (!res.ok) {
+            throw new Error('Server returned ' + res.status);
+          }
+
+          const data = await res.json();
+
+          if (!Array.isArray(data)) {
+            throw new Error('Invalid response format');
+          }
+
+          // normalize and filter valid entries
+          const normalized = data
+            .map(item => ({
+              username: item && item.username != null ? String(item.username) : '',
+              score: Number(item && item.score) || 0
+            }))
+            .filter(item => item.username.length > 0);
+
+          if (normalized.length === 0) {
+            statusEl.textContent = '';
+            empty.hidden = false;
+            return;
+          }
+
+          // sort by score desc and take top 5
+          normalized.sort((a, b) => b.score - a.score);
+          const top = normalized.slice(0, 5);
+
+          // render rows
+          scoresTbody.innerHTML = top.map((p, i) =>
+            `<tr><td>${i + 1}</td><td>${escapeHTML(p.username)}</td><td>${p.score}</td></tr>`
+          ).join('');
+
+          statusEl.textContent = '';
+          table.hidden = false;
+        } catch (err) {
+          if (err.name === 'AbortError') {
+            statusEl.textContent = 'Request timed out. Try again.';
+          } else {
+            statusEl.textContent = 'Failed to load leaderboard.';
+            console.error('Leaderboard fetch error:', err);
+          }
+          empty.hidden = false;
+        } finally {
+          clearTimeout(id);
+        }
+      }
+
+      refreshBtn.addEventListener('click', fetchScores);
+
+      // initial load
+      fetchScores();
+    })();
+  </script>
+</body>
+</html>

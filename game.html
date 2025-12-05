@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Big Tech Fighter</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Timer in corner */
+    #timerContainer {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #10b981, #34d399);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+      z-index: 999;
+      border: 3px solid #fff;
+    }
+
+    #timerNumber {
+      font-size: 2.5em;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      transition: all 200ms ease;
+    }
+
+    /* Danger state - when timer <= 3 */
+    #timerContainer.timer-danger {
+      background: linear-gradient(135deg, #ef4444, #f87171);
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.8), 0 6px 20px rgba(239, 68, 68, 0.4);
+      animation: shake 0.3s infinite;
+    }
+
+    #timerContainer.timer-danger #timerNumber {
+      color: #fef2f2;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);
+    }
+
+    /* Pulse animation when timer gets low */
+    @keyframes pulse-animate {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    #timerNumber.pulse-animate {
+      animation: pulse-animate 0.6s ease-in-out infinite;
+    }
+
+    /* Shake animation for danger */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="arena">
+  <div class="fighter">
+    <img src="assets/images/hero.png" id="playerImg">
+    <div class="bar-container"><div id="playerBar" class="bar"></div></div>
+    <p id="playerName">Player</p>
+  </div>
+  <div class="fighter">
+    <img id="enemyImg" src="assets/images/windows.png">
+    <div class="bar-container"><div id="enemyBar" class="bar"></div></div>
+    <p id="enemy">Windows</p>
+  </div>
+</div>
+
+<!-- Timer in corner -->
+<div id="timerContainer">
+  <div id="timerNumber">10</div>
+</div>
+
+<h3 id="question"></h3>
+<div id="answers"></div>
+
+<!-- Background music -->
+<audio id="bgMusic" src="assets/sounds/background.mp3" loop volume="0.3"></audio>
+
+<!-- Sound effects -->
+<audio id="hitSound" src="assets/sounds/hit.mp3"></audio>
+<audio id="winSound" src="assets/sounds/win.mp3"></audio>
+<audio id="loseSound" src="assets/sounds/lose.mp3"></audio>
+
+<!-- Volume control -->
+<div style="position: fixed; bottom: 20px; right: 20px; z-index: 999; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+  <label for="volumeControl" style="color: #333; font-weight: 700;">🔊 Volume:</label>
+  <input 
+    type="range" 
+    id="volumeControl" 
+    min="0" 
+    max="1" 
+    step="0.1" 
+    value="0.3"
+    style="width: 100px; cursor: pointer;"
+    onchange="document.getElementById('bgMusic').volume = this.value"
+  >
+</div>
+
+<script src="js/questions.js"></script>
+<script>
+  // Display player name from localStorage
+  const playerName = localStorage.getItem('username') || 'Player';
+  document.getElementById('playerName').innerText = playerName;
+  
+  // Play background music
+  const bgMusic = document.getElementById('bgMusic');
+  if (bgMusic) {
+    bgMusic.play().catch(err => console.log('Audio autoplay prevented:', err));
+  }
+</script>
+<script src="js/game.js"></script>
+</body>
+</html>

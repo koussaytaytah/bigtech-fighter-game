@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Big Tech Fighter — answer questions to defeat big tech bosses.">
+  <title>Big Tech Fighter</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Background music -->
+  <audio id="bgMusic" src="assets/sounds/background.mp3" loop volume="0.3"></audio>
+
+  <main>
+    <h1>⚔️ Big Tech Fighter</h1>
+    <p>You are a student rebel. Defeat Big Tech and save your school!</p>
+
+    <form id="startForm" novalidate>
+      <label for="username">Player name</label><br>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        placeholder="Enter your name"
+        maxlength="20"
+        aria-label="Player name"
+        required
+        autofocus
+      >
+      <div style="margin-top:8px">
+        <button id="startBtn" type="submit" disabled>Start Game</button>
+        <button id="restartBtn" type="button">Restart Game</button>
+      </div>
+      <p id="hint" aria-live="polite" style="font-size:0.9em; color:#666; margin-top:8px;">
+        Name required. Max 20 characters.
+      </p>
+    </form>
+  </main>
+
+  <script>
+    // Play background music
+    const bgMusic = document.getElementById('bgMusic');
+    if (bgMusic) {
+      bgMusic.play().catch(err => console.log('Audio autoplay prevented:', err));
+    }
+
+    (function () {
+      const form = document.getElementById('startForm');
+      const nameInput = document.getElementById('username');
+      const startBtn = document.getElementById('startBtn');
+      const restartBtn = document.getElementById('restartBtn');
+
+      function updateButtonState() {
+        startBtn.disabled = nameInput.value.trim().length === 0;
+      }
+
+      nameInput.addEventListener('input', updateButtonState);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = nameInput.value.trim().slice(0, 20);
+        localStorage.setItem('username', name);
+        window.location.href = 'game.html';
+      });
+
+      restartBtn.addEventListener('click', function () {
+        localStorage.removeItem('score');
+        localStorage.removeItem('scoreSaved');
+        nameInput.value = '';
+        updateButtonState();
+        alert('Game restarted. Enter your name to start fresh!');
+      });
+
+      updateButtonState();
+    })();
+  </script>
+</body>
+</html>
